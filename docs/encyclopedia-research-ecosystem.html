@@ -1,0 +1,1089 @@
+<title>Encyclopedia Research Ecosystem — Design &amp; Prototypes</title>
+<style>
+  :root {
+    --ground: #FBFAF7;
+    --panel: #F2F1EB;
+    --ink: #21272B;
+    --ink-soft: #5A6560;
+    --line: #DDDCD2;
+    --accent: #337A66;
+    --accent-ink: #FFFFFF;
+    --brass: #9A6B1F;
+    --code-bg: #182220;
+    --code-ink: #D5DEDA;
+    --code-comment: #7C9188;
+    --code-string: #C9A662;
+    --code-kw: #6FBFA6;
+    --code-num: #D89A7E;
+    --good: #2F7D46;
+    --warn: #A2681B;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #14181A;
+      --panel: #1B2124;
+      --ink: #D9DFDC;
+      --ink-soft: #8FA09A;
+      --line: #2C3538;
+      --accent: #5FBFA3;
+      --accent-ink: #0E1512;
+      --brass: #D9A84E;
+      --code-bg: #10171A;
+      --code-ink: #C9D4D0;
+      --line-strong: #3A4548;
+      --good: #6FBF8A;
+      --warn: #D9A84E;
+    }
+  }
+  :root[data-theme="light"] {
+    --ground: #FBFAF7; --panel: #F2F1EB; --ink: #21272B; --ink-soft: #5A6560;
+    --line: #DDDCD2; --accent: #337A66; --accent-ink: #FFFFFF; --brass: #9A6B1F;
+    --code-bg: #182220; --code-ink: #D5DEDA; --good: #2F7D46; --warn: #A2681B;
+  }
+  :root[data-theme="dark"] {
+    --ground: #14181A; --panel: #1B2124; --ink: #D9DFDC; --ink-soft: #8FA09A;
+    --line: #2C3538; --accent: #5FBFA3; --accent-ink: #0E1512; --brass: #D9A84E;
+    --code-bg: #10171A; --code-ink: #C9D4D0; --good: #6FBF8A; --warn: #D9A84E;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "Seravek", "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", source-sans-pro, sans-serif;
+    font-size: 1.02rem;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 60rem; margin: 0 auto; padding: 0 1.5rem 6rem; }
+
+  h1, h2, h3, .display {
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif;
+    text-wrap: balance;
+    line-height: 1.2;
+  }
+  h1 { font-size: clamp(2.1rem, 5vw, 3.1rem); font-weight: 600; margin: 0.4rem 0 1rem; }
+  h2 { font-size: 1.75rem; font-weight: 600; margin: 0 0 0.75rem; }
+  h3 { font-size: 1.22rem; font-weight: 600; margin: 2.2rem 0 0.5rem; }
+  p, li { max-width: 70ch; }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  strong { font-weight: 650; }
+  code {
+    font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.08em 0.35em;
+  }
+
+  /* ---------- header ---------- */
+  header { padding: 4rem 0 2.5rem; border-bottom: 1px solid var(--line); }
+  .eyebrow {
+    font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700;
+  }
+  .standfirst {
+    font-size: 1.18rem; color: var(--ink-soft); max-width: 62ch; margin: 0 0 1.6rem;
+  }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; font-size: 0.85rem; color: var(--ink-soft); }
+  .meta-row b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- toc ---------- */
+  nav.toc {
+    margin: 2.5rem 0 0; display: grid; gap: 0.4rem 2.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    counter-reset: toc;
+  }
+  nav.toc a {
+    counter-increment: toc;
+    display: flex; gap: 0.7rem; align-items: baseline;
+    text-decoration: none; color: var(--ink); padding: 0.35rem 0;
+    border-bottom: 1px solid var(--line); font-size: 0.94rem;
+  }
+  nav.toc a::before {
+    content: counter(toc, decimal-leading-zero);
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.75rem; color: var(--accent); font-weight: 700;
+  }
+  nav.toc a:hover { color: var(--accent); }
+
+  /* ---------- sections ---------- */
+  section { padding-top: 3.6rem; }
+  .sec-label {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--brass); font-weight: 700; display: block; margin-bottom: 0.4rem;
+  }
+
+  /* ---------- code panels ---------- */
+  figure.code { margin: 1.4rem 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+  figure.code figcaption {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.45rem 1rem; background: var(--panel);
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.76rem; color: var(--ink-soft); border-bottom: 1px solid var(--line);
+  }
+  figure.code figcaption .lang { color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  figure.code pre {
+    margin: 0; padding: 1rem 1.2rem; overflow-x: auto;
+    background: var(--code-bg); color: var(--code-ink);
+    font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+    font-size: 0.82rem; line-height: 1.58; tab-size: 4;
+  }
+  .tok-c { color: var(--code-comment); font-style: italic; }
+  .tok-s { color: var(--code-string); }
+  .tok-k { color: var(--code-kw); font-weight: 600; }
+  .tok-n { color: var(--code-num); }
+
+  /* ---------- tables ---------- */
+  .tbl-scroll { overflow-x: auto; margin: 1.4rem 0; border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+  th {
+    text-align: left; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--ink-soft); font-weight: 700; padding: 0.6rem 1rem;
+    background: var(--panel); border-bottom: 1px solid var(--line);
+  }
+  td { padding: 0.6rem 1rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td code { white-space: nowrap; }
+  td.num, th.num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- architecture diagram ---------- */
+  .arch { display: grid; gap: 0.6rem; margin: 1.6rem 0; }
+  .arch-row { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .arch-box {
+    border: 1px solid var(--line); border-radius: 8px; padding: 0.8rem 1rem;
+    background: var(--panel); font-size: 0.85rem; line-height: 1.45;
+  }
+  .arch-box b { display: block; font-size: 0.92rem; margin-bottom: 0.15rem; }
+  .arch-box small { color: var(--ink-soft); }
+  .arch-box.core { border-color: var(--accent); border-width: 1.5px; }
+  .arch-box.ext { border-style: dashed; }
+  .arch-flow {
+    text-align: center; color: var(--ink-soft); font-size: 0.78rem;
+    font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.06em;
+  }
+
+  /* ---------- callouts ---------- */
+  .callout {
+    border-left: 3px solid var(--accent); background: var(--panel);
+    border-radius: 0 8px 8px 0; padding: 0.9rem 1.2rem; margin: 1.4rem 0;
+    font-size: 0.95rem;
+  }
+  .callout.brass { border-left-color: var(--brass); }
+  .callout b:first-child { color: var(--accent); }
+  .callout.brass b:first-child { color: var(--brass); }
+
+  .pill {
+    display: inline-block; font-size: 0.72rem; font-weight: 700;
+    padding: 0.1rem 0.55rem; border-radius: 99px; letter-spacing: 0.05em;
+    border: 1px solid var(--line); color: var(--ink-soft); vertical-align: middle;
+  }
+  .pill.good { color: var(--good); border-color: var(--good); }
+  .pill.warn { color: var(--warn); border-color: var(--warn); }
+
+  ol.phases { padding-left: 1.2rem; }
+  ol.phases li { margin-bottom: 0.7rem; }
+
+  footer {
+    margin-top: 5rem; padding-top: 1.5rem; border-top: 1px solid var(--line);
+    font-size: 0.82rem; color: var(--ink-soft);
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Encyclopedia · Engineering Proposal</span>
+  <h1>The Encyclopedia as a Self-Contained Research Ecosystem</h1>
+  <p class="standfirst">
+    How to move everything the editor-bound skills do — planning, fan-out search, source
+    verification, manifest building — inside the encyclopedia portal itself, so the whole
+    system runs on any infrastructure that exposes one OpenAI-compatible LLM endpoint.
+    No VS Code. No Claude Code. No external harness.
+  </p>
+  <div class="meta-row">
+    <span><b>Status</b> Proposal with working prototypes</span>
+    <span><b>Date</b> 2026-07-05</span>
+    <span><b>Runtime target</b> Python 3.11+ · single container</span>
+    <span><b>LLM contract</b> OpenAI Chat Completions API</span>
+  </div>
+
+  <nav class="toc" aria-label="Contents">
+    <a href="#thesis">The thesis: skills are just files plus a loop</a>
+    <a href="#constraints">Constraints and requirements</a>
+    <a href="#architecture">System architecture</a>
+    <a href="#manifest">The research manifest</a>
+    <a href="#skills">Portable skill format and loader</a>
+    <a href="#runtime">The agent runtime</a>
+    <a href="#tools">The tool layer</a>
+    <a href="#pipeline">The research pipeline</a>
+    <a href="#portal">Portal integration</a>
+    <a href="#deploy">Deployment and model portability</a>
+    <a href="#roadmap">Migration path and roadmap</a>
+  </nav>
+</header>
+
+<!-- ================================================================ -->
+<section id="thesis">
+  <span class="sec-label">Section 01</span>
+  <h2>The thesis: skills are just files plus a loop</h2>
+  <p>
+    Today the research workflow depends on a development harness: skills live in
+    <code>.claude/skills/</code>, an editor session loads them, and the harness supplies the
+    agent loop, the tools, and the file sandbox. That feels hard to replace until you break
+    down what the harness actually provides. It is four things, and every one of them is
+    small enough to own:
+  </p>
+  <div class="tbl-scroll"><table>
+    <thead><tr><th>What the harness does</th><th>What it really is</th><th>Encyclopedia replacement</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>Skill discovery</b></td>
+        <td>Puts a one-line index of every skill (name + description) into the system prompt</td>
+        <td>Skill registry table in SQLite; index string built at session start</td>
+      </tr>
+      <tr>
+        <td><b>Progressive disclosure</b></td>
+        <td>Loads the full SKILL.md body only when the model asks for it</td>
+        <td>A <code>load_skill</code> tool exposed to the model</td>
+      </tr>
+      <tr>
+        <td><b>Agent loop</b></td>
+        <td>Calls the LLM, executes returned tool calls, appends results, repeats</td>
+        <td>~80 lines of Python over the OpenAI SDK (<a href="#runtime">§6</a>)</td>
+      </tr>
+      <tr>
+        <td><b>Tools</b></td>
+        <td>Web search, fetch, file read/write, sub-agent spawn</td>
+        <td>A registry of plain Python functions with JSON schemas (<a href="#tools">§7</a>)</td>
+      </tr>
+    </tbody>
+  </table></div>
+  <p>
+    A skill file itself is nothing but YAML frontmatter and markdown instructions — pure
+    prompt engineering, zero vendor code. That means <strong>every existing skill ports
+    unchanged</strong>: the encyclopedia's runtime reads the same <code>SKILL.md</code>
+    format, so the investment already made in skill-authoring carries over on day one.
+  </p>
+  <div class="callout">
+    <b>Core claim.</b> The entire editor-bound workflow reduces to roughly 1,500 lines of
+    portable Python plus the skill files you already have. The encyclopedia stops being a
+    place where research results are pasted, and becomes the machine that produces them.
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="constraints">
+  <span class="sec-label">Section 02</span>
+  <h2>Constraints and requirements</h2>
+  <p>Everything below is designed against these hard constraints:</p>
+  <ul>
+    <li><strong>No editor, no vendor harness.</strong> After deployment there is no VS Code and no Claude Code. The portal is the only interface — research is launched, monitored, and reviewed in the browser.</li>
+    <li><strong>One LLM contract.</strong> The only external dependency is an OpenAI-compliant Chat Completions endpoint. Provider is a deployment detail: OpenAI, Azure, vLLM, Ollama, llama.cpp, or a LiteLLM proxy in front of anything else.</li>
+    <li><strong>Portable state.</strong> All state — skills, manifests, sources, articles, embeddings — lives in one SQLite file plus one content-addressed blob directory. Moving infra means copying one volume.</li>
+    <li><strong>Manifests are the source of truth.</strong> Articles are rendered <em>from</em> manifests, never edited around them. Every claim in the portal traces to a source with a verification verdict.</li>
+    <li><strong>Self-hosted search.</strong> Web search goes through a self-hosted SearxNG instance (or any pluggable search adapter), so no proprietary search API is required.</li>
+    <li><strong>Skills are content, not code.</strong> Skills are stored and edited inside the portal like articles. Improving the research process never requires a redeploy.</li>
+  </ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="architecture">
+  <span class="sec-label">Section 03</span>
+  <h2>System architecture</h2>
+  <p>
+    Five layers, one process (plus a search sidecar). The engine is an asyncio worker inside
+    the same FastAPI app for small deployments; it splits out into its own container by
+    changing one compose line when scale demands it.
+  </p>
+
+  <div class="arch">
+    <div class="arch-row">
+      <div class="arch-box"><b>Portal UI</b><small>Articles · manifest explorer · research launcher · skill editor · job monitor (SSE)</small></div>
+    </div>
+    <div class="arch-flow">▲ ▼ HTTP + Server-Sent Events</div>
+    <div class="arch-row">
+      <div class="arch-box"><b>API — FastAPI</b><small>/research · /manifests · /articles · /skills · /events</small></div>
+    </div>
+    <div class="arch-flow">▲ ▼ job queue (SQLite-backed)</div>
+    <div class="arch-row">
+      <div class="arch-box core"><b>Research Engine</b><small>Agent runtime · skill loader · pipeline orchestrator · verifier pool</small></div>
+    </div>
+    <div class="arch-flow">▲ ▼ tool calls</div>
+    <div class="arch-row">
+      <div class="arch-box"><b>Tool layer</b><small>web_search · fetch_url · corpus_search · load_skill · save_finding · spawn_agent</small></div>
+      <div class="arch-box"><b>Store</b><small>SQLite + FTS5 + sqlite-vec · blob store (content-addressed HTML/PDF snapshots)</small></div>
+    </div>
+    <div class="arch-flow">▲ ▼ HTTPS</div>
+    <div class="arch-row">
+      <div class="arch-box ext"><b>Any OpenAI-compatible LLM</b><small>configured by LLM_BASE_URL / LLM_MODEL</small></div>
+      <div class="arch-box ext"><b>SearxNG sidecar</b><small>self-hosted metasearch, JSON API</small></div>
+    </div>
+  </div>
+
+  <p>
+    The dashed boxes are the only things outside the application boundary, and both are
+    swappable: the LLM by environment variable, the search backend by a one-class adapter.
+  </p>
+</section>
+
+<!-- ================================================================ -->
+<section id="manifest">
+  <span class="sec-label">Section 04</span>
+  <h2>The research manifest</h2>
+  <p>
+    The manifest is the durable artifact the whole system revolves around. It captures not
+    just the answer but the <em>evidence trail</em>: what was asked, how the question was
+    decomposed, which sources were read (with content hashes, so a source changing later is
+    detectable), which claims were extracted, and how each claim survived adversarial
+    verification. Articles, citations, and follow-up research are all derived from it.
+  </p>
+
+  <figure class="code">
+    <figcaption><span class="lang">json</span><span>manifest — example (abridged)</span></figcaption>
+    <pre data-lang="json">{
+  "manifest_id": "rm_01J9ZK3W",
+  "schema_version": "1.0",
+  "question": "What are the failure modes of sodium-ion batteries in grid storage?",
+  "created_at": "2026-07-05T14:12:09Z",
+  "provenance": {
+    "model": "qwen2.5-72b-instruct",
+    "llm_base_url_fingerprint": "sha256:9f2c…",
+    "skills_used": ["deep-research@v14", "source-verification@v6"],
+    "pipeline_version": "engine-0.4.1"
+  },
+  "plan": {
+    "sub_questions": [
+      {"id": "sq1", "text": "Degradation mechanisms at cell level"},
+      {"id": "sq2", "text": "Thermal behaviour vs Li-ion in containerised deployments"},
+      {"id": "sq3", "text": "Field failure data from deployed grid projects"}
+    ]
+  },
+  "sources": [
+    {
+      "source_id": "src_017",
+      "url": "https://doi.org/10.1016/j.ensm.2025.10441",
+      "title": "Degradation pathways in Na-ion cells under grid duty cycles",
+      "fetched_at": "2026-07-05T14:13:44Z",
+      "content_sha256": "e3b0c44298fc…",
+      "snapshot_blob": "blobs/e3/e3b0c44298fc…",
+      "credibility": {"tier": "peer_reviewed", "notes": "Energy Storage Materials, 2025"}
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "c_04",
+      "sub_question": "sq1",
+      "statement": "Prussian-blue-analogue cathodes lose ~8% capacity per 1000 cycles at 1C grid duty.",
+      "citations": ["src_017", "src_022"],
+      "verification": {
+        "verdict": "confirmed",
+        "votes": {"support": 3, "refute": 0},
+        "method": "3 independent refuter agents, majority rule",
+        "notes": "Both sources report 7.5–8.5% range independently."
+      }
+    },
+    {
+      "claim_id": "c_09",
+      "statement": "No thermal-runaway events reported in deployed Na-ion grid sites to date.",
+      "citations": ["src_031"],
+      "verification": {"verdict": "unverified", "votes": {"support": 1, "refute": 2},
+                       "notes": "Single vendor-published source; kept with low-confidence flag."}
+    }
+  ],
+  "synthesis": {
+    "summary_md": "Sodium-ion grid storage failure modes cluster into three areas…",
+    "confidence": "high",
+    "gaps": ["Independent field-failure statistics remain scarce (only vendor data found)."]
+  },
+  "lineage": {
+    "builds_on": ["rm_01J8XN2Q"],
+    "superseded_by": null
+  }
+}</pre>
+  </figure>
+
+  <p>
+    Three design decisions worth calling out:
+  </p>
+  <ul>
+    <li><strong>Content-addressed snapshots.</strong> Every fetched page is stored by SHA-256 in the blob store. Citations link to the snapshot, not the live web, so the encyclopedia stays verifiable even when sources rot.</li>
+    <li><strong>Verification is recorded, not implied.</strong> Claims carry their verdict and vote counts. The portal renders <span class="pill good">confirmed</span> and <span class="pill warn">unverified</span> claims differently — unverified material is visible but visually flagged, never silently mixed in.</li>
+    <li><strong>Lineage makes research compound.</strong> <code>builds_on</code> lets a new manifest start from prior verified claims instead of re-researching them; <code>superseded_by</code> lets the portal show when an article's evidence base has been refreshed.</li>
+  </ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="skills">
+  <span class="sec-label">Section 05</span>
+  <h2>Portable skill format and loader</h2>
+  <p>
+    The skill format is kept deliberately identical to what already exists: YAML frontmatter
+    plus markdown. The only additions are optional, namespaced fields the encyclopedia engine
+    understands (<code>x-tools</code> to restrict the tool set, <code>x-stage</code> to bind a
+    skill to a pipeline stage).
+  </p>
+
+  <figure class="code">
+    <figcaption><span class="lang">markdown</span><span>skills/deep-research/SKILL.md</span></figcaption>
+    <pre data-lang="yaml">---
+name: deep-research
+version: 14
+description: Decompose a research question, fan out searches, verify claims
+  adversarially, and emit a research manifest.
+x-stage: pipeline          # invoked by the orchestrator, not ad hoc
+x-tools: [web_search, fetch_url, corpus_search, save_finding]
+---
+
+# Deep research procedure
+
+You are one worker inside a research pipeline. Follow this procedure exactly.
+
+## 1. Decompose
+Break the question into 3–6 sub-questions. Prefer sub-questions whose answers
+are independently verifiable. Check `corpus_search` FIRST — prior manifests may
+already contain verified claims you can build on instead of re-researching.
+
+## 2. Search wide, then deep
+For each sub-question run at least two `web_search` queries with different
+phrasings. Fetch the top candidates with `fetch_url`. Prefer primary sources;
+record why you trusted or rejected each source.
+
+## 3. Extract claims
+Emit each finding with `save_finding` as a single falsifiable statement with
+its citations. Never bundle two facts into one claim — verification happens
+per-claim.
+
+## 4. Flag, don't hide
+If evidence is thin or contradictory, save the claim anyway with your doubts
+in the notes field. The verifier pool decides, not you.</pre>
+  </figure>
+
+  <p>
+    The loader is small. Skills are synced from the <code>skills/</code> directory into
+    SQLite on startup (and editable in the portal thereafter — the portal writes new
+    versions back to the table, keeping every prior version).
+  </p>
+
+  <figure class="code">
+    <figcaption><span class="lang">python</span><span>engine/skills.py — registry with progressive disclosure</span></figcaption>
+    <pre data-lang="python">import re, sqlite3, pathlib, yaml
+
+FRONTMATTER = re.compile(r"^---\n(.*?)\n---\n(.*)$", re.S)
+
+def parse_skill(text: str) -> dict:
+    m = FRONTMATTER.match(text)
+    if not m:
+        raise ValueError("skill file missing frontmatter")
+    meta = yaml.safe_load(m.group(1))
+    return {
+        "name": meta["name"],
+        "version": int(meta.get("version", 1)),
+        "description": meta["description"].strip(),
+        "stage": meta.get("x-stage", "on-demand"),
+        "tools": meta.get("x-tools"),        # None = all tools allowed
+        "body": m.group(2).strip(),
+    }
+
+def sync_skills(db: sqlite3.Connection, skills_dir: pathlib.Path) -> None:
+    for f in skills_dir.glob("*/SKILL.md"):
+        s = parse_skill(f.read_text())
+        db.execute(
+            """INSERT INTO skills(name, version, description, stage, tools, body)
+               VALUES(?,?,?,?,?,?)
+               ON CONFLICT(name, version) DO NOTHING""",
+            (s["name"], s["version"], s["description"], s["stage"],
+             yaml.dump(s["tools"]), s["body"]))
+    db.commit()
+
+def skill_index(db) -> str:
+    """One line per skill — injected into every agent's system prompt.
+    This is the same progressive-disclosure trick the editor harness uses."""
+    rows = db.execute(
+        """SELECT name, description FROM skills s
+           WHERE version = (SELECT MAX(version) FROM skills WHERE name = s.name)"""
+    ).fetchall()
+    lines = [f"- {name}: {desc}" for name, desc in rows]
+    return ("Available skills (load with the load_skill tool before use):\n"
+            + "\n".join(lines))
+
+def load_skill(db, name: str) -> str:
+    row = db.execute(
+        "SELECT body FROM skills WHERE name=? ORDER BY version DESC LIMIT 1",
+        (name,)).fetchone()
+    return row[0] if row else f"No skill named {name!r}."</pre>
+  </figure>
+
+  <div class="callout brass">
+    <b>Why keep progressive disclosure?</b> With a self-hosted model the temptation is to
+    stuff every skill into the system prompt. Resist it: local models degrade faster with
+    long contexts than frontier ones, and the index-then-load pattern keeps the prompt under
+    control no matter how many skills accumulate in the portal.
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="runtime">
+  <span class="sec-label">Section 06</span>
+  <h2>The agent runtime</h2>
+  <p>
+    This is the piece that replaces the editor harness. It is intentionally boring: a loop
+    that calls the Chat Completions API, executes any tool calls the model returns, appends
+    the results, and repeats until the model produces a final answer or hits its step
+    budget. The OpenAI SDK's <code>base_url</code> parameter is the entire portability
+    story.
+  </p>
+
+  <figure class="code">
+    <figcaption><span class="lang">python</span><span>engine/agent.py — the whole harness</span></figcaption>
+    <pre data-lang="python">import os, json
+from openai import AsyncOpenAI
+
+client = AsyncOpenAI(
+    base_url=os.environ.get("LLM_BASE_URL", "https://api.openai.com/v1"),
+    api_key=os.environ.get("LLM_API_KEY", "sk-local"),   # vLLM/Ollama ignore it
+)
+MODEL = os.environ["LLM_MODEL"]
+
+class Agent:
+    def __init__(self, system: str, tools: "ToolRegistry",
+                 max_steps: int = 24, temperature: float = 0.2):
+        self.messages = [{"role": "system", "content": system}]
+        self.tools = tools
+        self.max_steps = max_steps
+        self.temperature = temperature
+
+    async def run(self, task: str) -> str:
+        self.messages.append({"role": "user", "content": task})
+        for _ in range(self.max_steps):
+            resp = await client.chat.completions.create(
+                model=MODEL,
+                messages=self.messages,
+                tools=self.tools.schemas(),
+                temperature=self.temperature,
+            )
+            msg = resp.choices[0].message
+            self.messages.append(msg.model_dump(exclude_none=True))
+
+            if not msg.tool_calls:               # final answer
+                return msg.content or ""
+
+            for call in msg.tool_calls:          # execute every tool call
+                try:
+                    args = json.loads(call.function.arguments or "{}")
+                    result = await self.tools.dispatch(call.function.name, args)
+                except Exception as e:
+                    result = f"TOOL ERROR: {e!r}"
+                self.messages.append({
+                    "role": "tool",
+                    "tool_call_id": call.id,
+                    "content": str(result)[:20_000],   # clip huge pages
+                })
+        return "STEP_BUDGET_EXHAUSTED: " + self._best_effort_summary()
+
+    def _best_effort_summary(self) -> str:
+        # last assistant text, so a budget overrun still yields something usable
+        for m in reversed(self.messages):
+            if m.get("role") == "assistant" and m.get("content"):
+                return m["content"]
+        return "(no output)"</pre>
+  </figure>
+
+  <h3>Structured output without vendor magic</h3>
+  <p>
+    Pipeline stages need JSON (plans, claims, verdicts), and self-hosted models vary in how
+    well they support <code>response_format</code>. The engine uses a three-tier fallback so
+    the same code runs against every backend:
+  </p>
+  <figure class="code">
+    <figcaption><span class="lang">python</span><span>engine/structured.py</span></figcaption>
+    <pre data-lang="python">import json, re
+
+async def structured(prompt: str, schema: dict, retries: int = 2) -> dict:
+    """Get schema-valid JSON from any OpenAI-compatible backend."""
+    # Tier 1: native json_schema (OpenAI, vLLM with --guided-decoding)
+    try:
+        resp = await client.chat.completions.create(
+            model=MODEL,
+            messages=[{"role": "user", "content": prompt}],
+            response_format={"type": "json_schema",
+                             "json_schema": {"name": "out", "schema": schema}},
+        )
+        return json.loads(resp.choices[0].message.content)
+    except Exception:
+        pass
+    # Tier 2: json_object mode + schema in prompt (Ollama, llama.cpp)
+    # Tier 3: bare prompt + regex extraction of the first {...} block
+    for attempt in range(retries + 1):
+        resp = await client.chat.completions.create(
+            model=MODEL,
+            messages=[{"role": "user", "content":
+                f"{prompt}\n\nRespond with ONLY JSON matching this schema:\n"
+                f"{json.dumps(schema)}"}],
+        )
+        text = resp.choices[0].message.content or ""
+        m = re.search(r"\{.*\}", text, re.S)
+        if m:
+            try:
+                out = json.loads(m.group(0))
+                jsonschema_validate(out, schema)     # raises on mismatch
+                return out
+            except Exception:
+                continue
+    raise RuntimeError("model failed to produce valid JSON")</pre>
+  </figure>
+
+  <div class="callout">
+    <b>Models without native tool calling.</b> Most serious open models now emit OpenAI-style
+    <code>tool_calls</code> when served by vLLM or Ollama. For the stragglers, the registry
+    (§7) has a ReAct adapter: it renders tool schemas into the system prompt and parses
+    <code>ACTION: name({...})</code> lines instead. Same <code>Agent</code> class, one flag —
+    <code>TOOL_STYLE=react</code> in the environment.
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="tools">
+  <span class="sec-label">Section 07</span>
+  <h2>The tool layer</h2>
+  <p>
+    Tools are plain async Python functions registered with a JSON schema. This registry is
+    the seam that makes the whole system testable — in CI the same pipeline runs with a
+    mocked search tool and a fixture corpus.
+  </p>
+
+  <figure class="code">
+    <figcaption><span class="lang">python</span><span>engine/tools.py — registry and the core research tools</span></figcaption>
+    <pre data-lang="python">import hashlib, httpx, trafilatura
+
+class ToolRegistry:
+    def __init__(self):
+        self._tools = {}
+
+    def register(self, name, description, parameters):
+        def deco(fn):
+            self._tools[name] = {"fn": fn, "description": description,
+                                 "parameters": parameters}
+            return fn
+        return deco
+
+    def schemas(self):
+        return [{"type": "function",
+                 "function": {"name": n, "description": t["description"],
+                              "parameters": t["parameters"]}}
+                for n, t in self._tools.items()]
+
+    async def dispatch(self, name, args):
+        if name not in self._tools:
+            return f"Unknown tool {name!r}. Available: {list(self._tools)}"
+        return await self._tools[name]["fn"](**args)
+
+    def subset(self, names):
+        """Per-skill tool restriction (the x-tools frontmatter field)."""
+        sub = ToolRegistry()
+        sub._tools = {n: t for n, t in self._tools.items() if n in names}
+        return sub
+
+registry = ToolRegistry()
+
+@registry.register(
+    "web_search",
+    "Search the web. Returns title, url, and snippet for the top results.",
+    {"type": "object",
+     "properties": {"query": {"type": "string"},
+                    "max_results": {"type": "integer", "default": 8}},
+     "required": ["query"]})
+async def web_search(query: str, max_results: int = 8):
+    async with httpx.AsyncClient() as http:
+        r = await http.get(f"{SEARXNG_URL}/search",
+                           params={"q": query, "format": "json"})
+    hits = r.json()["results"][:max_results]
+    return "\n".join(f"[{h['title']}]({h['url']}) — {h.get('content','')}"
+                     for h in hits)
+
+@registry.register(
+    "fetch_url",
+    "Fetch a URL, extract the readable text, and snapshot it to the blob store.",
+    {"type": "object", "properties": {"url": {"type": "string"}},
+     "required": ["url"]})
+async def fetch_url(url: str):
+    async with httpx.AsyncClient(follow_redirects=True, timeout=30) as http:
+        r = await http.get(url, headers={"User-Agent": UA})
+    raw = r.content
+    sha = hashlib.sha256(raw).hexdigest()
+    blob_path = BLOBS / sha[:2] / sha            # content-addressed snapshot
+    blob_path.parent.mkdir(parents=True, exist_ok=True)
+    blob_path.write_bytes(raw)
+    text = trafilatura.extract(r.text) or "(no extractable text)"
+    db.execute("""INSERT OR IGNORE INTO sources(url, content_sha256, fetched_at)
+                  VALUES(?,?,datetime('now'))""", (url, sha))
+    return f"[sha256:{sha[:12]}] {text[:15_000]}"
+
+@registry.register(
+    "corpus_search",
+    "Search prior manifests and verified claims in this encyclopedia. "
+    "ALWAYS try this before researching from scratch.",
+    {"type": "object", "properties": {"query": {"type": "string"}},
+     "required": ["query"]})
+async def corpus_search(query: str):
+    rows = db.execute(
+        """SELECT c.statement, c.verdict, m.manifest_id
+           FROM claims_fts f JOIN claims c ON c.rowid = f.rowid
+           JOIN manifests m ON m.id = c.manifest_id
+           WHERE claims_fts MATCH ? AND c.verdict = 'confirmed'
+           LIMIT 12""", (fts_escape(query),)).fetchall()
+    if not rows:
+        return "No prior verified claims match."
+    return "\n".join(f"- {s}  [manifest {mid}]" for s, v, mid in rows)</pre>
+  </figure>
+
+  <p>
+    Two more tools round out the set: <code>save_finding</code> (writes a claim row tied to
+    the running job — shown in §8) and <code>load_skill</code> (§5). A <code>spawn_agent</code>
+    tool exists but is deliberately restricted to the orchestrator's planner stage, so
+    recursion depth stays bounded.
+  </p>
+
+  <h3>Hybrid retrieval for the corpus</h3>
+  <p>
+    <code>corpus_search</code> above shows the FTS5 keyword path. The full implementation is
+    hybrid: FTS5 for exact terminology plus <code>sqlite-vec</code> for semantic recall, with
+    embeddings served by the same OpenAI-compatible endpoint (<code>/v1/embeddings</code> —
+    vLLM and Ollama both expose it; when the backend lacks one, a bundled ONNX MiniLM model
+    embeds locally so the single-endpoint constraint still holds).
+  </p>
+</section>
+
+<!-- ================================================================ -->
+<section id="pipeline">
+  <span class="sec-label">Section 08</span>
+  <h2>The research pipeline</h2>
+  <p>
+    The orchestrator is deterministic code, not prompt hopes: the LLM does the reading and
+    judging inside each stage, but stage sequencing, fan-out, and vote counting are plain
+    Python. This is the same division of labour the editor workflow's deep-research skill
+    encodes in prose — moved into code where it can't be skipped.
+  </p>
+
+  <div class="arch">
+    <div class="arch-row">
+      <div class="arch-box"><b>1 · Plan</b><small>decompose into sub-questions; check corpus for prior claims</small></div>
+      <div class="arch-box"><b>2 · Fan out</b><small>one researcher agent per sub-question, concurrent</small></div>
+      <div class="arch-box"><b>3 · Verify</b><small>3 refuter agents per claim, majority verdict</small></div>
+      <div class="arch-box"><b>4 · Synthesize</b><small>summary from confirmed claims; gaps recorded</small></div>
+      <div class="arch-box"><b>5 · Publish</b><small>manifest sealed; article rendered; embeddings indexed</small></div>
+    </div>
+  </div>
+
+  <figure class="code">
+    <figcaption><span class="lang">python</span><span>engine/pipeline.py — orchestrator (condensed)</span></figcaption>
+    <pre data-lang="python">import asyncio
+
+async def run_research(job_id: str, question: str) -> str:
+    emit(job_id, "planning")
+    plan = await structured(
+        prompt=render("planner", question=question,
+                      prior=await corpus_search(question)),
+        schema=PLAN_SCHEMA)                       # {"sub_questions":[...]}
+
+    emit(job_id, f"fan-out: {len(plan['sub_questions'])} researchers")
+    researcher_skill = load_skill(db, "deep-research")
+    results = await asyncio.gather(*[
+        Agent(system=SYSTEM_BASE + researcher_skill,
+              tools=registry.subset(["web_search", "fetch_url",
+                                     "corpus_search", "save_finding"]),
+              max_steps=20
+        ).run(f"Research this sub-question of {question!r}:\n{sq['text']}")
+        for sq in plan["sub_questions"]
+    ], return_exceptions=True)                    # one failure ≠ whole run
+
+    claims = fetch_claims(job_id)                 # rows save_finding wrote
+    emit(job_id, f"verifying {len(claims)} claims")
+    verdicts = await asyncio.gather(*[verify(c) for c in claims])
+
+    confirmed = [c for c, v in zip(claims, verdicts) if v["verdict"] == "confirmed"]
+    emit(job_id, "synthesizing")
+    synthesis = await structured(
+        prompt=render("synthesizer", question=question,
+                      confirmed=confirmed,
+                      flagged=[c for c, v in zip(claims, verdicts)
+                               if v["verdict"] != "confirmed"]),
+        schema=SYNTHESIS_SCHEMA)
+
+    manifest_id = seal_manifest(job_id, question, plan, claims,
+                                verdicts, synthesis)
+    render_article(manifest_id)                   # markdown -> portal page
+    index_embeddings(manifest_id)                 # make it findable by §7
+    emit(job_id, f"done: {manifest_id}")
+    return manifest_id
+
+
+async def verify(claim: dict, n_refuters: int = 3) -> dict:
+    """Adversarial verification: each refuter independently tries to kill
+    the claim using ONLY the snapshotted sources it cites."""
+    async def one_refuter(i: int) -> bool:
+        agent = Agent(
+            system=SYSTEM_BASE + load_skill(db, "source-verification"),
+            tools=registry.subset(["fetch_url", "corpus_search"]),
+            max_steps=8, temperature=0.7)         # diversity across refuters
+        out = await agent.run(render("refuter", claim=claim, angle=ANGLES[i]))
+        return '"refuted": true' not in out.lower()
+
+    votes = await asyncio.gather(*[one_refuter(i) for i in range(n_refuters)])
+    support = sum(votes)
+    return {"verdict": "confirmed" if support >= 2 else "unverified",
+            "votes": {"support": support, "refute": n_refuters - support}}</pre>
+  </figure>
+
+  <p>
+    Each refuter gets a different <code>angle</code> (does the source actually say this? is
+    the source credible? does the number survive unit-checking?) — perspective diversity
+    catches failure modes that three identical skeptics would all miss. Verdicts, votes, and
+    refuter notes all land in the manifest, so the portal can always answer <em>“why does
+    the encyclopedia believe this?”</em>
+  </p>
+</section>
+
+<!-- ================================================================ -->
+<section id="portal">
+  <span class="sec-label">Section 09</span>
+  <h2>Portal integration</h2>
+  <p>
+    The portal is where the ecosystem closes the loop: launch research, watch it run,
+    read the article, click any citation through to the snapshotted source, and launch
+    follow-up research on recorded gaps — all in the browser.
+  </p>
+
+  <figure class="code">
+    <figcaption><span class="lang">python</span><span>app/api.py — the endpoints that matter</span></figcaption>
+    <pre data-lang="python">from fastapi import FastAPI, BackgroundTasks
+from fastapi.responses import StreamingResponse
+
+app = FastAPI(title="Encyclopedia")
+
+@app.post("/api/research")
+async def start_research(req: ResearchRequest, bg: BackgroundTasks):
+    job_id = new_job(req.question, builds_on=req.builds_on)
+    bg.add_task(run_research, job_id, req.question)
+    return {"job_id": job_id}
+
+@app.get("/api/research/{job_id}/events")
+async def job_events(job_id: str):
+    """SSE stream — the portal's live progress panel tails this."""
+    return StreamingResponse(event_stream(job_id),
+                             media_type="text/event-stream")
+
+@app.get("/api/manifests/{manifest_id}")
+async def get_manifest(manifest_id: str):
+    return load_manifest(manifest_id)            # full JSON, §4 shape
+
+@app.get("/api/articles/{slug}")
+async def get_article(slug: str):
+    return render_article_html(slug)             # claims -> footnoted HTML
+
+@app.get("/api/sources/{sha256}")
+async def get_snapshot(sha256: str):
+    return blob_response(sha256)                 # the page as it was fetched
+
+@app.put("/api/skills/{name}")                   # the in-portal skill editor
+async def update_skill(name: str, body: SkillBody):
+    new_version = save_skill_version(name, body.markdown)
+    return {"name": name, "version": new_version}</pre>
+  </figure>
+
+  <h3>Rendering claims with their evidence</h3>
+  <p>
+    Articles are generated markdown where every sentence derived from a claim carries a
+    citation marker. The renderer turns markers into hoverable footnotes that show verdict,
+    votes, and a link to the snapshot — a small amount of vanilla JS, no framework:
+  </p>
+
+  <figure class="code">
+    <figcaption><span class="lang">javascript</span><span>portal/static/citations.js</span></figcaption>
+    <pre data-lang="javascript">// &lt;sup data-claim="c_04"&gt;[4]&lt;/sup&gt; markers come from the renderer
+document.querySelectorAll("sup[data-claim]").forEach(sup =&gt; {
+  sup.addEventListener("mouseenter", async () =&gt; {
+    const claim = await fetch(`/api/claims/${sup.dataset.claim}`)
+                        .then(r =&gt; r.json());
+    showPopover(sup, `
+      &lt;span class="verdict ${claim.verification.verdict}"&gt;
+        ${claim.verification.verdict}
+        (${claim.verification.votes.support}/${claim.verification.votes.support
+           + claim.verification.votes.refute})
+      &lt;/span&gt;
+      &lt;p&gt;${claim.statement}&lt;/p&gt;
+      ${claim.citations.map(s =&gt;
+        `&lt;a href="/api/sources/${s.content_sha256}"&gt;${s.title}&lt;/a&gt;`
+      ).join("")}`);
+  });
+});</pre>
+  </figure>
+
+  <h3>The compounding loop</h3>
+  <p>
+    Three portal affordances turn isolated research runs into an ecosystem:
+  </p>
+  <ul>
+    <li><strong>Gap buttons.</strong> Every manifest records <code>synthesis.gaps</code>. The article page renders each gap with a “Research this” button that starts a new job with <code>builds_on</code> pre-filled — the encyclopedia grows along its own known edges.</li>
+    <li><strong>Red links.</strong> Wiki-style links to articles that don't exist yet become research launchers instead of dead ends.</li>
+    <li><strong>Staleness sweep.</strong> A nightly job re-fetches high-traffic sources; a changed content hash flags the dependent claims for re-verification and marks the article “evidence updated” until a refreshed manifest supersedes the old one.</li>
+  </ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="deploy">
+  <span class="sec-label">Section 10</span>
+  <h2>Deployment and model portability</h2>
+  <p>
+    The whole system is two containers and a volume. The LLM is configured, never bundled —
+    pointing <code>LLM_BASE_URL</code> somewhere else is the entire migration procedure.
+  </p>
+
+  <figure class="code">
+    <figcaption><span class="lang">yaml</span><span>docker-compose.yml</span></figcaption>
+    <pre data-lang="yaml">services:
+  encyclopedia:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      LLM_BASE_URL: ${LLM_BASE_URL}        # the only hard dependency
+      LLM_API_KEY: ${LLM_API_KEY:-sk-local}
+      LLM_MODEL: ${LLM_MODEL}
+      EMBED_MODEL: ${EMBED_MODEL:-local-minilm}
+      TOOL_STYLE: ${TOOL_STYLE:-native}    # native | react
+      SEARXNG_URL: http://searxng:8081
+      DATA_DIR: /data
+    volumes:
+      - encyclopedia-data:/data            # sqlite + blobs; the whole state
+    depends_on: [searxng]
+
+  searxng:
+    image: searxng/searxng:latest
+    environment:
+      SEARXNG_BASE_URL: http://searxng:8081
+
+volumes:
+  encyclopedia-data:</pre>
+  </figure>
+
+  <div class="tbl-scroll"><table>
+    <thead><tr><th>Backend</th><th>LLM_BASE_URL example</th><th>Tool calls</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>OpenAI</td><td><code>https://api.openai.com/v1</code></td><td><span class="pill good">native</span></td><td>Reference behaviour; json_schema supported</td></tr>
+      <tr><td>Azure OpenAI</td><td><code>https://…azure.com/openai/v1</code></td><td><span class="pill good">native</span></td><td>Use the v1-compatible endpoint</td></tr>
+      <tr><td>vLLM (self-hosted)</td><td><code>http://vllm:8000/v1</code></td><td><span class="pill good">native</span></td><td>Enable <code>--tool-call-parser</code> + guided decoding; best throughput for the fan-out stage</td></tr>
+      <tr><td>Ollama</td><td><code>http://ollama:11434/v1</code></td><td><span class="pill good">native</span></td><td>Tool support varies by model; qwen/llama tool builds work well</td></tr>
+      <tr><td>llama.cpp server</td><td><code>http://llamacpp:8080/v1</code></td><td><span class="pill warn">model-dependent</span></td><td>Fall back to <code>TOOL_STYLE=react</code> if needed</td></tr>
+      <tr><td>LiteLLM proxy</td><td><code>http://litellm:4000/v1</code></td><td><span class="pill good">native</span></td><td>Fronts 100+ providers behind the same contract; easiest multi-model setup</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Keeping quality when the model changes</h3>
+  <p>
+    Because the model is swappable, quality must be measurable. The repo ships an eval set:
+    ~20 golden research questions with expected-claim rubrics. <code>make eval</code> runs
+    the full pipeline against the configured backend and scores claim recall, citation
+    validity (does the snapshot actually contain the claim?), and verification calibration.
+    Run it before switching <code>LLM_MODEL</code> in production; the score lands in the
+    portal's admin page next to the model name it was achieved with.
+  </p>
+</section>
+
+<!-- ================================================================ -->
+<section id="roadmap">
+  <span class="sec-label">Section 11</span>
+  <h2>Migration path and roadmap</h2>
+  <ol class="phases">
+    <li><strong>Phase 1 — Engine core (≈1 week).</strong> Agent runtime, tool registry, skill loader, SQLite schema, structured-output fallback. Exit criterion: an existing SKILL.md runs end-to-end against a local Ollama model from a CLI entry point.</li>
+    <li><strong>Phase 2 — Pipeline + manifests (≈1 week).</strong> Orchestrator, verifier pool, manifest sealing, blob snapshots. Exit criterion: one golden question produces a schema-valid manifest with confirmed/unverified claim separation.</li>
+    <li><strong>Phase 3 — Portal integration (≈1–2 weeks).</strong> FastAPI endpoints, SSE job monitor, article renderer with citation popovers, in-portal skill editor. Exit criterion: full research run launched and reviewed without leaving the browser.</li>
+    <li><strong>Phase 4 — Compounding + operations (ongoing).</strong> Hybrid corpus retrieval, gap buttons, red-link launching, staleness sweep, eval harness in CI, LiteLLM config for model failover.</li>
+  </ol>
+
+  <p>
+    <strong>Porting existing assets:</strong> skill files copy into <code>skills/</code>
+    verbatim (add <code>x-tools</code>/<code>x-stage</code> where useful); any research
+    notes produced by the old workflow can be back-filled as manifests with
+    <code>verification.verdict = "legacy"</code> so they're searchable by
+    <code>corpus_search</code> but visually distinguished until re-verified by the new
+    pipeline.
+  </p>
+
+  <div class="callout">
+    <b>What you give up, honestly.</b> The editor harness's niceties — permission prompts,
+    worktree isolation, a general shell tool — are absent by design: this engine runs a
+    fixed, audited tool set, which is the right trade for an unattended server. If a future
+    skill genuinely needs code execution, add a sandboxed <code>run_python</code> tool
+    behind a per-skill allowlist rather than reintroducing a general harness.
+  </div>
+</section>
+
+<footer>
+  Encyclopedia Research Ecosystem — design proposal · prototypes are illustrative but
+  API-accurate against the OpenAI Python SDK ≥ 1.x · single source of truth:
+  <code>docs/encyclopedia-research-ecosystem.html</code>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var langs = {
+    python: {
+      c: /#[^\n]*/g,
+      s: /("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')/g,
+      k: /\b(def|class|return|import|from|async|await|for|while|if|elif|else|try|except|raise|with|as|in|not|and|or|None|True|False|lambda|yield|pass|break|continue|global)\b/g,
+      n: /\b\d[\d_]*\.?\d*\b/g
+    },
+    javascript: {
+      c: /\/\/[^\n]*/g,
+      s: /(`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')/g,
+      k: /\b(const|let|var|function|return|async|await|for|of|if|else|new|class|document|fetch|import|export)\b/g,
+      n: /\b\d[\d_]*\.?\d*\b/g
+    },
+    yaml: {
+      c: /#[^\n]*/g,
+      s: /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')/g,
+      k: /^[ \t-]*[\w.-]+(?=:)/gm,
+      n: /\b\d[\d_]*\.?\d*\b/g
+    },
+    json: {
+      c: /$^/g,
+      s: /"(?:\\.|[^"\\])*"/g,
+      k: /\b(true|false|null)\b/g,
+      n: /-?\b\d[\d_]*\.?\d*([eE][+-]?\d+)?\b/g
+    }
+  };
+  function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  document.querySelectorAll("pre[data-lang]").forEach(function (pre) {
+    var rules = langs[pre.dataset.lang];
+    if (!rules) return;
+    var src = pre.textContent;
+    var marks = [];
+    ["c", "s", "k", "n"].forEach(function (cls) {
+      var re = rules[cls], m;
+      re.lastIndex = 0;
+      while ((m = re.exec(src)) !== null) {
+        if (m[0].length === 0) { re.lastIndex++; continue; }
+        var covered = marks.some(function (x) { return m.index < x.end && m.index + m[0].length > x.start; });
+        if (!covered) marks.push({ start: m.index, end: m.index + m[0].length, cls: cls });
+      }
+    });
+    marks.sort(function (a, b) { return a.start - b.start; });
+    var out = "", pos = 0;
+    marks.forEach(function (x) {
+      out += esc(src.slice(pos, x.start));
+      out += '<span class="tok-' + x.cls + '">' + esc(src.slice(x.start, x.end)) + "</span>";
+      pos = x.end;
+    });
+    out += esc(src.slice(pos));
+    pre.innerHTML = out;
+  });
+})();
+</script>
